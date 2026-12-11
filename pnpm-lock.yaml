@@ -179,8 +179,8 @@ importers:
         specifier: ^9.6.0
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^4.13.24
+        version: 4.13.24
       jsqr:
         specifier: ^1.4.0
         version: 1.4.0
@@ -2608,8 +2608,8 @@ packages:
     resolution: {integrity: sha512-eSmmWE5bZTK2Nou4g0AI3zZ9rswp7GRKoKXS1BLUkvPviOqs4YTN1djQIqrXy9k5gEtdLPy86JjRwsNM9tnDcA==}
     engines: {node: '>=0.10.0'}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.24:
+    resolution: {integrity: sha512-p981GJXImXdtToFBi2P9SiopUeDDqGiFYj/J29F0bNw9QiiTS/pyU5MwA2VhJCOdg0BD9rCamVrxVSv23PxPeg==}
     engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
@@ -6479,7 +6479,7 @@ snapshots:
     dependencies:
       parse-passwd: 1.0.0
 
-  hono@4.13.23: {}
+  hono@4.13.24: {}
 
   hookified@1.15.1:
     optional: true
