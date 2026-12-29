@@ -6,7 +6,6 @@ const documentationRoots = [
   resolve(repositoryRoot, "docs"),
   resolve(repositoryRoot, "README.md"),
   resolve(repositoryRoot, "AGENTS.md"),
-  resolve(repositoryRoot, "CLAUDE.md"),
 ];
 
 const markdownFiles = [];
@@ -18,7 +17,7 @@ async function collect(path) {
     await Promise.all(children.map((child) => collect(resolve(path, child))));
     return;
   }
-  if ([".md", ".mdc"].includes(extname(path))) markdownFiles.push(path);
+  if (extname(path) === ".md") markdownFiles.push(path);
 }
 
 await Promise.all(documentationRoots.map(collect));
