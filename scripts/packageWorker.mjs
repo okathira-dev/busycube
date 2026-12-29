@@ -1,3 +1,4 @@
+import { deepStrictEqual } from "node:assert";
 import { cp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -18,12 +19,19 @@ if (
   metadata.manifest?.mainModule !== "index.js" ||
   !(await stat(join(output, "bundle/index.js"))).isFile() ||
   !(await stat(join(output, "assets/index.html"))).isFile() ||
-  metadata.env?.[config.assets.binding]?.type !== "assets" ||
-  JSON.stringify(metadata.assets?.runWorkerFirst) !==
-    JSON.stringify(config.assets.run_worker_first)
+  metadata.env?.[config.assets.binding]?.type !== "assets"
 ) {
   throw new Error("Expected the busycube Worker bundle and ASSETS binding.");
 }
+deepStrictEqual(
+  metadata.assets?.runWorkerFirst,
+  config.assets.run_worker_first,
+);
+deepStrictEqual(
+  await readFile(join(output, "assets/_headers")),
+  await readFile(join(root, "public/_headers")),
+  "The Worker assets must preserve public/_headers.",
+);
 
 await rm(client, { recursive: true, force: true });
 await rm(worker, { recursive: true, force: true });

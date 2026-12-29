@@ -2,7 +2,7 @@ allowBuilds:
   esbuild: true
   workerd: true
 minimumReleaseAge: 1440
-# JSX parser は TypeScript 6 の compiler API を使う。プロジェクトの tsc は 7。
+# JSX parser は TypeScript 6 の compiler API を使う。parser 更新時に互換性を再確認する。
 packageExtensions:
   '@markuplint/jsx-parser@5.11.0':
     dependencies:
