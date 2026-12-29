@@ -14,10 +14,32 @@ import type { ProgressController } from "../hooks/useProgress";
 import { StageProblemGiftBox } from "../ui/GiftBox";
 import { ManifestStageHost } from "./ManifestStageHost";
 import type {
+  StageComponentProps,
   StageIdFormat,
   StageManifest,
   StageModule,
 } from "./stageContract";
+
+const action = vi.fn<(signal: AbortSignal) => void>();
+
+function LifetimeFixture({ signal }: StageComponentProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (!signal.aborted) action(signal);
+      }}
+    >
+      Kick fixture
+    </button>
+  );
+}
+
+function ReplayFixture({ boxes, locale }: StageComponentProps) {
+  const box = boxes.B01;
+  if (!box) throw new Error("Missing fixture box");
+  return <StageProblemGiftBox box={box} locale={locale} onClick={box.solve} />;
+}
 
 function createStage(id: StageIdFormat, name: string) {
   const module: StageModule = {
@@ -90,26 +112,10 @@ describe("ManifestStageHost navigation preload", () => {
     window.scrollTo = vi.fn();
     const current = createStage("S-994", "Lifetime fixture");
     const loaded = await current.manifest.load();
-    let observed: AbortSignal | undefined;
-    const action = vi.fn();
+    action.mockClear();
     const manifest: StageManifest = {
       ...current.manifest,
-      load: async () => ({
-        ...loaded,
-        Component: ({ signal }) => {
-          observed = signal;
-          return (
-            <button
-              type="button"
-              onClick={() => {
-                if (!signal.aborted) action();
-              }}
-            >
-              Kick fixture
-            </button>
-          );
-        },
-      }),
+      load: async () => ({ ...loaded, Component: LifetimeFixture }),
     };
     const view = render(
       <StrictMode>
@@ -127,6 +133,7 @@ describe("ManifestStageHost navigation preload", () => {
       await screen.findByRole("button", { name: "Kick fixture" }),
     );
     expect(action).toHaveBeenCalledOnce();
+    const observed = action.mock.calls[0]?.[0];
     expect(observed?.aborted).toBe(false);
     view.unmount();
     expect(observed?.aborted).toBe(true);
@@ -134,29 +141,20 @@ describe("ManifestStageHost navigation preload", () => {
   it("initializes replay history after persistent progress loads, while keeping this attempt separate", async () => {
     window.scrollTo = vi.fn();
     const current = createStage("S-995", "Replay fixture");
+    const fixture: StageModule = {
+      id: "S-995",
+      probe: () => "available",
+      boxes: {
+        B01: {
+          icon: Inventory2Outlined,
+          label: { ja: "履歴", en: "History" },
+        },
+      },
+      Component: ReplayFixture,
+    };
     const manifest: StageManifest = {
       ...current.manifest,
-      load: async (): Promise<StageModule> => ({
-        id: "S-995",
-        probe: () => "available",
-        boxes: {
-          B01: {
-            icon: Inventory2Outlined,
-            label: { ja: "履歴", en: "History" },
-          },
-        },
-        Component: (props) => {
-          const box = props.boxes.B01;
-          if (!box) throw new Error("Missing fixture box");
-          return (
-            <StageProblemGiftBox
-              box={box}
-              locale={props.locale}
-              onClick={box.solve}
-            />
-          );
-        },
-      }),
+      load: async () => fixture,
     };
     const initial = { ...progress, storageState: "loading" as const };
     const properties = {

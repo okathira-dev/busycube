@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import { expect, test } from "@playwright/test";
-import ts from "typescript";
 
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader"] } });
 
@@ -34,15 +34,9 @@ test("native immersive support remains unavailable without a device and ordinary
 test("renders the actual gift geometry and its hover/open states in native WebGL for visual review", async ({
   page,
 }, testInfo) => {
-  const gift = ts.transpileModule(
+  const gift = stripTypeScriptTypes(
     readFileSync("src/stages/S-730/gift.ts", "utf8"),
-    {
-      compilerOptions: {
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.ESNext,
-      },
-    },
-  ).outputText;
+  );
   await page.route("**/__xr-preview/*.js", async (route) => {
     const file = new URL(route.request().url()).pathname.split("/").at(-1);
     const body =

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { constants } from "node:zlib";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -6,7 +7,9 @@ import compression from "compression";
 import { type Connect, defineConfig } from "vite";
 
 const root = resolve(import.meta.dirname, "src");
-const outDir = resolve(import.meta.dirname, "dist");
+const wrangler = JSON.parse(
+  readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8"),
+);
 
 export default defineConfig({
   base: "/",
@@ -40,13 +43,21 @@ export default defineConfig({
         );
       },
     },
-    cloudflare({ configPath: "../wrangler.jsonc" }),
+    cloudflare({
+      config: () => ({
+        worker: {
+          name: wrangler.name,
+          entrypoint: resolve(import.meta.dirname, wrangler.main),
+          compatibilityDate: wrangler.compatibility_date,
+          workersDev: wrangler.workers_dev,
+          previewUrls: wrangler.preview_urls,
+          env: { [wrangler.assets.binding]: { type: "assets" } },
+          assets: { runWorkerFirst: wrangler.assets.run_worker_first },
+        },
+      }),
+    }),
   ],
   worker: { format: "es" },
-  build: {
-    outDir,
-    emptyOutDir: true,
-  },
   environments: {
     client: {
       build: {

@@ -25,9 +25,7 @@ export interface StagePlatform {
 }
 
 export type StageAccessKind =
-  | "baseline-direct"
-  | "baseline-permission"
-  | "limited";
+  "baseline-direct" | "baseline-permission" | "limited";
 
 export function deriveStageAccessKind(
   platform: StagePlatform,

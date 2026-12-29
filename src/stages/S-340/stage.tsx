@@ -17,13 +17,7 @@ import { manifest } from "./manifest";
 
 type Props = StageComponentProps<(typeof manifest.boxIds)[number]>;
 type Phase =
-  | "showing"
-  | "closing"
-  | "moving"
-  | "choosing"
-  | "wrong"
-  | "done"
-  | "error";
+  "showing" | "closing" | "moving" | "choosing" | "wrong" | "done" | "error";
 
 const tokenIdentities = Array.from({ length: 10 }, (_, identity) => identity);
 const shuffleCount = 5;

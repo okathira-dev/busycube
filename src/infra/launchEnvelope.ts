@@ -1,12 +1,7 @@
 import { roundLifetimeMs } from "../stages/shared/roundProtocol";
 
 export type LaunchSource =
-  | "shortcut"
-  | "note"
-  | "share-target"
-  | "file"
-  | "protocol"
-  | "notification";
+  "shortcut" | "note" | "share-target" | "file" | "protocol" | "notification";
 
 export interface LaunchEnvelope {
   source: LaunchSource;

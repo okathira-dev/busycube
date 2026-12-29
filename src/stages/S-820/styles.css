@@ -23,10 +23,6 @@
   border-color: #fb7185;
   box-shadow: inset 0 0 4rem #fb718533;
 }
-.s820-control:focus-visible {
-  outline: 3px solid #f7d68a;
-  outline-offset: -4px;
-}
 .s820-control {
   position: absolute;
   inset: 0;
@@ -36,6 +32,10 @@
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+.s820-control:focus-visible {
+  outline: 3px solid #f7d68a;
+  outline-offset: -4px;
 }
 .s820-world-box {
   position: absolute;
