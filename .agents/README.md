@@ -1,6 +1,6 @@
 # FSL Skill adapters
 
-FSLのSkill本文、参照資料、UIメタデータの正本は、公式配布構成と同じ [`skills/`](../skills/) です。`.cursor/skills/`と`.agents/skills/`には、それぞれCursorとCodexがプロジェクトSkillを検出するための薄いアダプターだけを配置します。
+FSL のスキル本文、参照資料、UI メタデータの正本は [公式配布物](../skills/) です。Codex は [検出用アダプター](skills/) を通じて各スキルを読み込みます。共通の開発指示は [AGENTS.md](../AGENTS.md) にまとめています。
 
 各アダプターの`SKILL.md`は、検出に必要な`name`と`description`、対応する正本への参照、利用先リポジトリに存在しない上流パスの解釈だけを持ちます。ワークフロー指示や参照資料をアダプターへ複製しないでください。
 
@@ -18,10 +18,8 @@ FSLのSkill本文、参照資料、UIメタデータの正本は、公式配布�
 - `fsl-requirements-document`: 仕様から要件文書の生成・検査
 - `fsl-verify`: 検証手順、結果解釈、証明範囲の報告
 
-`skills/`は、公式`v4.12.0` Releaseのチェックサム付き`fsl-skills.tar.gz`から導入した無改変の配布物です。更新時は`fslc`と同じFSL ReleaseのSkill bundleを検証してから`skills/fsl*`をまとめて交換し、正本の`name`または`description`が変わった場合だけ両アダプターのfrontmatterを同期します。正本へローカル指示を追加しないでください。
+`skills/`は、公式`v4.12.0` Releaseのチェックサム付き`fsl-skills.tar.gz`から導入した無改変の配布物です。更新時は`fslc`と同じFSL ReleaseのSkill bundleを検証してから`skills/fsl*`をまとめて交換し、正本の`name`または`description`が変わった場合だけアダプターのfrontmatterを同期します。正本へローカル指示を追加しないでください。
 
-正本内の`docs/`、`examples/`、`specs/`、`schemas/`は、必要に応じて参照する上流FSLソースツリーのパスです。利用先リポジトリ内で探索しないための注記は、Cursor/Codexのアダプター側で管理します。プロジェクト共通の指示は`.cursor/rules/`、Codex固有の入口だけをルートの`AGENTS.md`で管理します。
+正本内の `docs/`、`examples/`、`specs/`、`schemas/` は上流 FSL ソースツリーのパスです。これらを利用先のパスと混同しないための注記はアダプター側で管理します。
 
 ネイティブCLIはリポジトリに含めません。各開発環境に同じリリースの `fslc` をインストールし、`fslc --version` で確認してください。
-
-Cursorでは新しいAgentチャットを開いたあと、SettingsのRules / Skillsまたはスラッシュコマンド一覧で`fsl`、`fsl-business`、`fsl-requirements`、`fsl-design`、`fsl-design-review`、`fsl-delivery`、`fsl-from-code`、`fsl-requirements-document`、`fsl-verify`を確認できます。Codexでは同じ名前のSkillを`.agents/skills/`のアダプター経由で利用します。どちらのアダプターも`skills/`の正本を直接参照します。
