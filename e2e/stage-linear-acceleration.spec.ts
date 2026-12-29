@@ -37,10 +37,22 @@ test("uses native LinearAccelerationSensor readings for both 50 thresholds on ea
   const diagram = (axis: string) =>
     page.locator(`.s530-diagram[data-axis="${axis}"]`);
   async function sample(axis: "x" | "y" | "z", value: number) {
-    await cdp.send("Emulation.setSensorOverrideReadings", {
-      type: "linear-acceleration",
-      reading: { xyz: { x: 0, y: 0, z: 0, [axis]: value } },
-    });
+    // CDP の応答とセンサーの sampling は非同期。実際に読めるまで同じ入力を保つ。
+    await expect
+      .poll(async () => {
+        await cdp.send("Emulation.setSensorOverrideReadings", {
+          type: "linear-acceleration",
+          reading: { xyz: { x: 0, y: 0, z: 0, [axis]: value } },
+        });
+        return page.evaluate((key) => {
+          const sensors = Reflect.get(
+            window,
+            "observedLinearSensors",
+          ) as LinearAccelerationSensor[];
+          return sensors.at(-1)?.[key];
+        }, axis);
+      })
+      .toBeCloseTo(value, 3);
   }
   await sample("x", 49.9);
   await expect

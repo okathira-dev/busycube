@@ -24,7 +24,9 @@ pnpm run build
 pnpm run preview
 ```
 
-`pnpm run build`は`dist/client/`へブラウザー用assetを、`dist/busycube/`へWorker bundleとデプロイ用`wrangler.json`を生成する。Viteのapplication rootが`src/`でリポジトリrootと異なるため、deploy scriptとWorkflowは生成された`dist/busycube/wrangler.json`をWranglerへ明示する。
+`pnpm run build` は [Vite 設定](../../vite.config.ts) で `wrangler.jsonc` を Cloudflare Vite プラグイン v2 に渡し、`src/.cloudflare/output/v1/` に Worker と静的ファイルを生成する。
+[配信用スクリプト](../../scripts/packageWorker.mjs) が Worker のエントリー、互換日、ASSETS、Worker 優先パスを確認し、`dist/client/` に静的ファイルを、`dist/busycube/` に Worker とデプロイ用の `wrangler.json` を配置する。
+本番と通常 PR は `dist/busycube/wrangler.json` を Wrangler に明示する。Dependabot の Preview はこの設定ファイルを受け取らず、main の設定から再生成する。
 
 `pnpm run preview`はCloudflare Viteプラグインのローカルpreview環境でStatic AssetsとHono Workerを同時に動かす。
 

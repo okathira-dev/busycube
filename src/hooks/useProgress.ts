@@ -8,11 +8,7 @@ import {
 import { PlayerController } from "../state/playerController";
 
 export type StorageState =
-  | "loading"
-  | "ready"
-  | "unavailable"
-  | "corrupt"
-  | "future";
+  "loading" | "ready" | "unavailable" | "corrupt" | "future";
 export interface ProgressController {
   document: ProgressDocument;
   settings: { locale: Locale };

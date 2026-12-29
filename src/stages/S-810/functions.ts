@@ -1,8 +1,5 @@
 export type S810AspectKey =
-  | "square"
-  | "four-three"
-  | "sixteen-nine"
-  | "nine-twenty";
+  "square" | "four-three" | "sixteen-nine" | "nine-twenty";
 
 export const S810_ASPECT_TOLERANCE = 0.05;
 

@@ -42,10 +42,23 @@ for (const outsideFirst of [false, true]) {
       await expect(
         page.locator('.s190-boxes .gift-box[data-box-state="open"]'),
       ).toHaveCount(0);
-      await source
-        .locator(outsideFirst ? ".stage-catalogue__marker" : ".s190-marker")
-        .scrollIntoViewIfNeeded();
-      await page.bringToFront();
+      async function showMarker(outside: boolean) {
+        const marker = source.locator(
+          outside ? ".stage-catalogue__marker" : ".s190-marker",
+        );
+        await source.bringToFront();
+        await marker.evaluate(async (image: HTMLImageElement) => {
+          await image.decode();
+          image.scrollIntoView({
+            behavior: "instant",
+            block: "center",
+            inline: "center",
+          });
+        });
+        await expect(marker).toBeInViewport({ ratio: 1 });
+        await page.bringToFront();
+      }
+      await showMarker(outsideFirst);
       await expect(boxes.nth(outsideFirst ? 1 : 0)).toHaveAttribute(
         "data-box-state",
         "open",
@@ -60,10 +73,7 @@ for (const outsideFirst of [false, true]) {
       await source.goto(
         outsideFirst ? "/?locale=en&stage=S-190" : "/?locale=en",
       );
-      await source
-        .locator(outsideFirst ? ".s190-marker" : ".stage-catalogue__marker")
-        .scrollIntoViewIfNeeded();
-      await page.bringToFront();
+      await showMarker(!outsideFirst);
       await expect(boxes.nth(outsideFirst ? 0 : 1)).toHaveAttribute(
         "data-box-state",
         "open",

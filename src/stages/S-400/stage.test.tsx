@@ -54,10 +54,11 @@ it("silently retries unavailable time and then shows one hour before the server 
   const second = display.getSeconds() + display.getMilliseconds() / 1000;
   const minute = display.getMinutes() + second / 60;
   const hour = (display.getHours() % 12) + minute / 60;
-  expect(
-    container.querySelector<HTMLElement>(".analog-clock__hour")?.style
-      .transform,
-  ).toBe(`rotate(${hour * 30}deg)`);
+  const transform = container.querySelector<HTMLElement>(".analog-clock__hour")
+    ?.style.transform;
+  // CSSOM のシリアライズで小数部が丸められるため、角度で比較する。
+  const angle = /^rotate\(([\d.]+)deg\)$/.exec(transform ?? "");
+  expect(Number(angle?.[1])).toBeCloseTo(hour * 30, 3);
   expect(props.boxes.B03?.solve).not.toHaveBeenCalled();
   expect(props.boxes.B04?.solve).not.toHaveBeenCalled();
   expect(screen.queryByRole("status")).toBeNull();
