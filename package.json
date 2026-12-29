@@ -90,7 +90,7 @@
     "*.{jsx,tsx,html}": [
       "markuplint"
     ],
-    "*.{md,mdc}": [
+    "*.md": [
       "markdownlint-cli2"
     ],
     "src/**/*.{js,jsx,ts,tsx,json,css,html}": [

@@ -7,7 +7,7 @@
     },
     "MD033": false
   },
-  "globs": ["**/*.md", "**/*.mdc"],
+  "globs": ["**/*.md"],
   "ignores": [
     "node_modules/**",
     "dist/**",
