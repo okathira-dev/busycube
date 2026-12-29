@@ -35,5 +35,7 @@ dist-ssr
 .wrangler
 .wrangler-config
 
+/.serena/
+
 # Claude Code のローカル作業領域（worktreesはリポジトリ自身を含むため必ず除外する）
 .claude/
