@@ -22,8 +22,15 @@ test("downloads three real compressed questions, regenerates after a wrong batch
     if (!path) throw new Error("Missing downloaded bytes");
     return readFile(path);
   };
-  const oldBytes = await Promise.all(downloads.map(readDownload));
+  // download イベントの順序は保証されない。画面の各リンクとファイル名で対応させる。
+  const readBatch = (names: string[], batch: Download[]) =>
+    Promise.all(
+      names.map((name) =>
+        readDownload(batch.find((file) => file.suggestedFilename() === name)),
+      ),
+    );
   const firstNames = await links.allTextContents();
+  const oldBytes = await readBatch(firstNames, downloads);
   for (const select of await selects.all()) await select.selectOption("gzip");
   await confirm.click();
   await expect(links.first()).not.toHaveText(firstNames[0] ?? "");
@@ -35,18 +42,21 @@ test("downloads three real compressed questions, regenerates after a wrong batch
   ).toHaveCount(0);
   await box.click();
   await expect.poll(() => downloads.length).toBe(6);
+  const secondNames = await links.allTextContents();
+  expect(secondNames).toEqual([
+    "parcel-2-a.compressed",
+    "parcel-2-b.compressed",
+    "parcel-2-c.compressed",
+  ]);
+  const secondBytes = await readBatch(secondNames, downloads.slice(3));
   const decode = {
     gzip: gunzipSync,
     deflate: inflateSync,
     "deflate-raw": inflateRawSync,
   };
   const formats: string[] = [];
-  for (let index = 0; index < 3; index++) {
-    const bytes = await readDownload(downloads[index + 3]);
+  for (const [index, bytes] of secondBytes.entries()) {
     expect(bytes.equals(oldBytes[index] ?? Buffer.alloc(0))).toBe(false);
-    expect(downloads[index + 3]?.suggestedFilename()).toMatch(
-      /^parcel-2-[abc]\.compressed$/,
-    );
     const matches = Object.entries(decode).filter(([, decoder]) => {
       try {
         return /^[0-9a-f]{2048}$/.test(decoder(bytes).toString("utf8"));
@@ -68,8 +78,7 @@ test("downloads three real compressed questions, regenerates after a wrong batch
   await expect(
     page.locator('.stage-view .gift-box[data-box-state="open"]'),
   ).toHaveCount(1);
-  const secondBytes = await readDownload(downloads[3]);
   await links.first().click();
   await expect.poll(() => downloads.length).toBe(7);
-  expect((await readDownload(downloads[6])).equals(secondBytes)).toBe(true);
+  expect(await readDownload(downloads[6])).toEqual(secondBytes[0]);
 });
